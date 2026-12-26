@@ -2,4 +2,4 @@
 
 Un petit site personnel autonome, en français, qui se dégrade doucement à force d’être visité.
 
-La page sera ajoutée dans une pull request. Elle fonctionnera sans installation, sans dépendance et sans réseau.
+Ouvrez `index.html` dans un navigateur. La page fonctionne sans installation, sans dépendance et sans réseau. Sa mémoire utilise uniquement le stockage local du navigateur.

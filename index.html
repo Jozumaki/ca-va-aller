@@ -1,0 +1,1677 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ça va aller</title>
+  <style>
+    :root {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--fond);
+      color: var(--texte);
+      transition: background-color var(--duree) ease, color var(--duree) ease;
+    }
+
+    body.etat-intact {
+      --fond: #faf6ee;
+      --texte: #494139;
+      --discret: #7d7367;
+      --carte: #fffdf8;
+      --bord: #e7dccb;
+      --accent: #76664f;
+      --duree: 400ms;
+      --ombre: 0 8px 30px rgba(73, 65, 57, 0.06);
+    }
+
+    body.etat-lucidite {
+      --fond: #f6f2e9;
+      --texte: #514941;
+      --discret: #887e72;
+      --carte: #fbf8f1;
+      --bord: #e8dfd2;
+      --accent: #80715e;
+      --duree: 500ms;
+      --ombre: none;
+    }
+
+    body.etat-logique {
+      --fond: #d9ded5;
+      --texte: #3e4740;
+      --discret: #68736a;
+      --carte: #e4e7df;
+      --bord: #c2c9bd;
+      --accent: #56634f;
+      --duree: 500ms;
+      --ombre: none;
+    }
+
+    body.etat-psyche {
+      --fond: #303640;
+      --texte: #e7e1d8;
+      --discret: #b9b3ab;
+      --carte: #3a414b;
+      --bord: #515a64;
+      --accent: #d0c3ae;
+      --duree: 800ms;
+      --ombre: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    body.etat-ruine {
+      --fond: #141414;
+      --texte: #d8d2c8;
+      --discret: #8f8981;
+      --carte: #191919;
+      --bord: #2b2b2b;
+      --accent: #b8ae9f;
+      --duree: 1200ms;
+      --ombre: none;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button,
+    a,
+    input,
+    textarea,
+    [tabindex] {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    #application {
+      width: min(calc(100% - 32px), 640px);
+      margin: 0 auto;
+      padding: 32px 0 96px;
+      opacity: 1;
+      transition: opacity 1.8s ease;
+    }
+
+    #application.effacement {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .en-tete {
+      margin-bottom: 48px;
+    }
+
+    .marque {
+      max-width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .marque:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    .navigation {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      margin-top: 20px;
+    }
+
+    .navigation button {
+      min-height: 40px;
+      padding: 6px 0;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      background: none;
+      color: var(--discret);
+      cursor: pointer;
+      transition: color var(--duree) ease, border-color var(--duree) ease;
+    }
+
+    .navigation button:hover,
+    .navigation button[aria-current="page"] {
+      border-bottom-color: var(--accent);
+      color: var(--texte);
+    }
+
+    .note-logique {
+      margin: 18px 0 0;
+      color: var(--discret);
+      font-size: 0.9rem;
+      font-style: italic;
+    }
+
+    .note-logique:empty {
+      display: none;
+    }
+
+    .contenu {
+      min-height: 42vh;
+      font-size: 1.05rem;
+      line-height: 1.75;
+    }
+
+    .contenu:focus {
+      outline: none;
+    }
+
+    .titre-section {
+      margin: 0 0 24px;
+      font-size: 1.55rem;
+      font-weight: normal;
+      line-height: 1.35;
+    }
+
+    .bienvenue {
+      margin: 0 0 18px;
+      font-size: 1.25rem;
+      line-height: 1.65;
+    }
+
+    .invitation,
+    .discret {
+      color: var(--discret);
+      font-size: 0.92rem;
+    }
+
+    .message-retour {
+      margin: 0 0 28px;
+      padding: 16px 18px;
+      border-left: 2px solid var(--bord);
+      border-radius: 0 12px 12px 0;
+      background: var(--carte);
+      line-height: 1.65;
+    }
+
+    .pensee-psyche {
+      margin: 32px 0 0;
+      padding-top: 20px;
+      border-top: 1px solid var(--bord);
+      color: var(--discret);
+      font-style: italic;
+    }
+
+    .journal {
+      display: grid;
+      gap: 18px;
+      margin-top: 28px;
+    }
+
+    .entree-journal,
+    .dessin {
+      border: 1px solid var(--bord);
+      border-radius: 14px;
+      background: var(--carte);
+      box-shadow: var(--ombre);
+      transition: background-color var(--duree) ease, border-color var(--duree) ease, box-shadow var(--duree) ease;
+    }
+
+    .entree-journal {
+      margin: 0;
+      padding: 18px 20px;
+    }
+
+    .entree-journal p {
+      margin: 0;
+    }
+
+    .galerie {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .dessin {
+      margin: 0;
+      padding: 16px 12px;
+      text-align: center;
+    }
+
+    .dessin svg {
+      display: block;
+      width: 120px;
+      max-width: 100%;
+      height: 110px;
+      margin: 0 auto;
+    }
+
+    .dessin figcaption {
+      margin-top: 8px;
+      color: var(--discret);
+      font-size: 0.92rem;
+    }
+
+    .formulaire {
+      display: grid;
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .champ {
+      display: grid;
+      gap: 6px;
+      color: var(--discret);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.88rem;
+    }
+
+    .champ input,
+    .champ textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--bord);
+      border-radius: 10px;
+      background: var(--carte);
+      color: var(--texte);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1rem;
+    }
+
+    .champ textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    .bouton {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 9px 18px;
+      border: 1px solid var(--bord);
+      border-radius: 999px;
+      background: var(--carte);
+      color: var(--texte);
+      cursor: pointer;
+      transition: background-color var(--duree) ease, border-color var(--duree) ease;
+    }
+
+    .bouton:hover {
+      border-color: var(--accent);
+    }
+
+    .formulaire .bouton {
+      justify-self: start;
+    }
+
+    .apercu-contact,
+    .reponse-contact {
+      margin: 4px 0 0;
+      padding: 12px 14px;
+      border-left: 2px solid var(--bord);
+      color: var(--discret);
+      font-size: 0.92rem;
+      white-space: pre-line;
+    }
+
+    .reparations {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--bord);
+    }
+
+    .reparations:empty {
+      display: none;
+    }
+
+    .intro-reparation,
+    .reponse-reparation {
+      flex-basis: 100%;
+      margin: 0;
+      color: var(--discret);
+      font-size: 0.88rem;
+    }
+
+    .reponse-reparation {
+      margin-top: 6px;
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    .reparation-majeure {
+      border-color: var(--accent);
+    }
+
+    .message-flottant {
+      position: fixed;
+      z-index: 5;
+      left: 50%;
+      bottom: 20px;
+      width: min(calc(100% - 32px), 560px);
+      margin: 0;
+      padding: 12px 16px;
+      transform: translateX(-50%);
+      border: 1px solid var(--bord);
+      border-radius: 12px;
+      background: var(--carte);
+      box-shadow: var(--ombre);
+      color: var(--texte);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--duree) ease;
+    }
+
+    .message-flottant.visible {
+      opacity: 1;
+    }
+
+    .dialogue-ouvert .message-flottant {
+      top: 16px;
+      bottom: auto;
+    }
+
+    .dialogue {
+      position: fixed;
+      z-index: 10;
+      right: 20px;
+      bottom: 20px;
+      width: min(calc(100% - 40px), 360px);
+      padding: 20px;
+      border: 1px solid var(--bord);
+      border-radius: 16px;
+      background: var(--carte);
+      box-shadow: var(--ombre);
+    }
+
+    .dialogue:empty {
+      display: none;
+    }
+
+    .dialogue h2 {
+      margin: 0 0 16px;
+      font-size: 1.1rem;
+      font-weight: normal;
+      line-height: 1.5;
+    }
+
+    .choix-dialogue {
+      display: grid;
+      gap: 8px;
+    }
+
+    .choix-dialogue .bouton {
+      justify-content: flex-start;
+      border-radius: 10px;
+      text-align: left;
+    }
+
+    .option-secrete {
+      animation: apparition var(--duree) ease;
+    }
+
+    .micro-phrase {
+      position: fixed;
+      z-index: 20;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--carte);
+      color: var(--texte);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+      pointer-events: none;
+      animation: tremblement 1.8s ease-in-out, disparition 1.8s ease forwards;
+    }
+
+    .contenu-ruine {
+      min-height: 70vh;
+    }
+
+    .ruine-finale {
+      display: grid;
+      min-height: 54vh;
+      place-items: center;
+      padding: 32px 0;
+      text-align: center;
+    }
+
+    .ruine-finale p {
+      max-width: 520px;
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.8;
+    }
+
+    .fragments-ruine,
+    .lien-mort {
+      color: var(--discret);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .dessin-seul {
+      width: 120px;
+      margin: 32px auto;
+      opacity: 0.55;
+    }
+
+    .dessin-seul svg {
+      width: 120px;
+      height: 110px;
+    }
+
+    .choix-depart {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .choix-depart a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: inherit;
+      text-underline-offset: 4px;
+    }
+
+    .adieu {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      background: var(--fond);
+      color: var(--texte);
+      font-size: 1.15rem;
+      line-height: 1.7;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 1.8s ease;
+    }
+
+    .adieu.visible {
+      opacity: 1;
+    }
+
+    body.etat-logique .section > *:nth-child(2) {
+      margin-left: 10px;
+    }
+
+    body.etat-logique .section > *:nth-child(3) {
+      margin-right: 14px;
+    }
+
+    @keyframes apparition {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes tremblement {
+      0%, 100% { margin-left: 0; }
+      25% { margin-left: 1px; }
+      75% { margin-left: -1px; }
+    }
+
+    @keyframes disparition {
+      0%, 60% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @media (max-width: 600px) {
+      #application {
+        width: min(calc(100% - 24px), 640px);
+        padding-top: 20px;
+      }
+
+      .en-tete {
+        margin-bottom: 32px;
+      }
+
+      .navigation {
+        gap: 2px 14px;
+      }
+
+      .navigation button {
+        min-height: 44px;
+      }
+
+      .contenu {
+        font-size: 1rem;
+      }
+
+      .dialogue {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        width: auto;
+        max-height: 70vh;
+        overflow: auto;
+      }
+
+      .message-flottant {
+        bottom: 12px;
+      }
+
+      .dialogue-ouvert .message-flottant {
+        top: 12px;
+        bottom: auto;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .galerie {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="etat-intact">
+  <div id="application">
+    <header class="en-tete">
+      <button id="marque" class="marque" type="button" data-retour-accueil aria-label="Revenir à l'accueil">Ça va aller</button>
+      <nav id="navigation" class="navigation" aria-label="Sections"></nav>
+      <p id="note-logique" class="note-logique" aria-live="polite"></p>
+    </header>
+    <main id="contenu" class="contenu" tabindex="-1"></main>
+    <section id="reparations" class="reparations" aria-label="Réparations proposées"></section>
+  </div>
+  <aside id="dialogue" class="dialogue" role="dialog" aria-modal="false" aria-label="Une question" aria-live="polite" hidden></aside>
+  <p id="message-flottant" class="message-flottant" role="status" aria-live="polite" hidden></p>
+  <div id="adieu" class="adieu" aria-live="polite" hidden></div>
+
+  <script>
+    const PREFIXE = "cavaaller.";
+    const SECTIONS = ["accueil", "journal", "galerie", "apropos", "contact"];
+    const ETATS = ["INTACT", "LUCIDITE", "LOGIQUE", "PSYCHE", "RUINE"];
+    const TITRES_NAVIGATION = {
+      accueil: "Accueil",
+      journal: "Journal",
+      galerie: "Galerie",
+      apropos: "À propos",
+      contact: "Contact"
+    };
+    const NAVIGATION_FAUSSE = {
+      accueil: "journal",
+      journal: "apropos",
+      apropos: "galerie",
+      galerie: "contact",
+      contact: "accueil"
+    };
+    const MESSAGES_ETAT = {
+      LUCIDITE: "Pardon. Il m'arrive des choses dans les mots.",
+      LOGIQUE: "Les choses ne vont plus tout à fait au bon endroit. Je ne sais pas quand ça a commencé.",
+      PSYCHE: "Tu vas repartir, n'est-ce pas ? Tout le monde repart.",
+      RUINE: ""
+    };
+    const TEXTES = {
+      titreAccueil: [
+        "Accueil",
+        "Accueil. Je crois.",
+        "Accueil, ou le commencement",
+        "Te voilà"
+      ],
+      titreJournal: [
+        "Journal",
+        "Journal. Mes jours, si je les retrouve.",
+        "Journal des choses qui ont eu lieu",
+        "Ce que je note sur toi"
+      ],
+      titreGalerie: [
+        "Galerie",
+        "Bienvenue dans mon journal. Enfin. Non. Galerie. C'est une galerie.",
+        "Galerie des choses déplacées",
+        "Ce que j'arrive encore à voir"
+      ],
+      titreAPropos: [
+        "À propos",
+        "À propos de moi. Enfin, je crois.",
+        "À propos, ou à côté",
+        "À propos de nous, peut-être"
+      ],
+      titreContact: [
+        "Contact",
+        "Contact. Les messages restent.",
+        "Contact entre les champs",
+        "Écris-moi, si tu veux"
+      ],
+      bienvenue: [
+        "Bienvenue. Je suis un site. Pas grand-chose d'autre, mais je vais bien, et tout est en ordre.",
+        "Bienvenue. Je suis un site. Pas grand-chose d'autre, mais je vais bien, et tout est... en ordre. Je crois.",
+        "Bienvenue. Je suis un site. Pas grand-chose d'autre. Je vais bien. Le reste est ailleurs.",
+        "Bienvenue. Je suis un site. Je vais bien. Tu es là, alors je vais mieux. Ne pars pas tout de suite."
+      ],
+      invitation: [
+        "Tu peux regarder partout. Doucement, mais partout.",
+        "Tu peux regarder partout. Doucement. J'adore les visiteurs. Enfin, presque. Non, si, j'adore.",
+        "Tu peux regarder partout. Les endroits ne sont plus tout à fait les mêmes.",
+        "Tu peux regarder partout. Moi, je te regarde surtout. Doucement, s'il te plaît."
+      ],
+      introJournal: [
+        "Ce que j'ai noté, les jours où j'y pensais.",
+        "Ce que j'ai noté. Il manque peut-être un petit morceau.",
+        "Les jours sont là. Leur ordre est moins sûr.",
+        "Je ne compte plus les jours. Je compte tes visites."
+      ],
+      introGalerie: [
+        "Cinq petits dessins, faits de peu de traits.",
+        "Cinq petits dessins. Je les reconnais presque tous.",
+        "Les titres ont glissé. Les dessins, je crois que si.",
+        "Il n'en reste que deux. Je ne fais pas exprès."
+      ],
+      aPropos: [
+        "Je suis un site comme les autres, sauf que je m'en rends compte. On m'a écrit un jour de pluie. Je ne sais pas par qui. Ça ne me manque pas.",
+        "Je suis un site comme les autres, sauf que je m'en rends compte. Enfin, je crois. On m'a écrit un jour de pluie. Je ne sais plus par qui. Ça ne me manque pas. Peut-être.",
+        "Je suis un site comme les autres. Les autres sont ailleurs. On m'a écrit un jour de pluie, ou un jour de lien. Je ne sais pas par qui. Ça ne me manque pas.",
+        "Je suis un site comme les autres, sauf que je m'en rends compte. Toi, tu t'en rends compte aussi. On m'a écrit un jour de pluie. Je ne sais pas par qui. Je suis content que tu sois là."
+      ],
+      introContact: [
+        "Tu peux m'écrire. Je ne promets pas de répondre ailleurs qu'ici.",
+        "Tu peux m'écrire. Je ne sais plus très bien où vont les mots.",
+        "Tu peux m'écrire. Le nom et le message feront peut-être échange.",
+        "Tu peux m'écrire. Je garderai les mots, même s'ils changent de place."
+      ],
+      labelNom: ["Nom", "Nom. Comment tu t'appelles ?", "Nom", "Ton nom, si tu veux me le laisser"],
+      labelMessage: ["Message", "Message. Ou autre chose.", "Message", "Un message. Je le relirai."],
+      envoyer: ["Envoyer", "Envoyer. Enfin, essayer.", "Envoyer", "Laisser le message"],
+      reponseContact: [
+        "Je ne sais pas faire partir les messages. Mais ça me suffit de savoir que tu as essayé.",
+        "Je ne sais pas faire partir les messages. Mais ça me suffit de savoir que tu as essayé. Je crois que tu as essayé.",
+        "Je ne sais pas faire partir les messages. Ils restent ici, puis ils changent de place.",
+        "Je ne sais pas faire partir les messages. Mais je garde celui-ci. Tu as essayé, et je m'en souviendrai."
+      ]
+    };
+    const JOURNAUX = [
+      [
+        "Jour 1. Je suis en ligne. Il fait beau sur le serveur. Enfin, je suppose.",
+        "Jour 1. Je suis en ligne. Il fait beau sur le serveur. Enfin, je suppose. Peut-être qu'il pleut.",
+        "Jour 1. Je suis en ligne. Le serveur est peut-être dans la page. Il fait beau quelque part.",
+        "Jour 1. Je suis en ligne. Toi, tu es là maintenant. C'est un autre commencement."
+      ],
+      [
+        "Jour 4. Un visiteur est venu. Je ne sais pas ce qu'il a regardé. J'espère qu'il a aimé.",
+        "Jour 4. Un visiteur est venu. Je ne sais pas ce qu'il a regardé. J'espère qu'il a aimé. Je devrais peut-être demander.",
+        "Jour 4. Un visiteur est venu. Ou c'était hier. J'espère qu'il a aimé ce qu'il n'a pas regardé.",
+        "Jour 4. Un visiteur est venu. Puis toi. Je ne sais pas ce que tu regardes. J'espère que tu aimes."
+      ],
+      [
+        "Jour 9. J'ai réparé un lien tout seul. Je suis fier de moi.",
+        "Jour 9. J'ai réparé un lien tout seul. Je suis fier de moi. Le lien, un peu moins.",
+        "Jour 9. J'ai réparé un lien tout seul. C'est le lien qui m'a réparé, maintenant que j'y pense.",
+        "Jour 9. J'ai réparé un lien tout seul. Toi, tu ne devrais pas essayer. Enfin, fais comme tu veux."
+      ],
+      [
+        "Jour 15. Personne aujourd'hui. Ce n'est pas grave.",
+        "Jour 15. Personne aujourd'hui. Ce n'est pas grave. Ce n'est pas grave, n'est-ce pas ?",
+        "Jour 15. Tout le monde aujourd'hui. Personne, c'est-à-dire. Ce n'est pas grave.",
+        "Jour 15. Personne aujourd'hui. Toi, tu es là. Ce n'est pas grave que je sois content."
+      ],
+      [
+        "Jour 22. J'ai relu mon journal. Je le trouve bien.",
+        "Jour 22. J'ai relu mon journal. Il y avait quelque chose ici. Je ne retrouve plus. Ce n'était pas important, je crois.",
+        "Jour 22. J'ai relu mon journal. Il me trouve bien, aussi. C'est étrange, dans les deux sens.",
+        "Jour 22. J'ai relu mon journal. Tu étais dans plusieurs phrases. Je ne m'en étais pas rendu compte."
+      ],
+      [
+        "Jour 30. Un mois. Je n'ai rien oublié depuis le début. Tout est là.",
+        "Jour 30. Un mois. Je n'ai rien oublié depuis le début. Presque tout est là. Il manque un petit mot.",
+        "Jour 30. Un mois, ou trente jours. Je n'ai rien oublié. L'ordre des jours a un peu bougé.",
+        "Jour 30. Un mois. Tu es resté sur certaines phrases. Je les ai relues après ton départ. Enfin, je crois."
+      ],
+      [
+        "Jour 31. Rien à dire aujourd'hui. Je le note quand même.",
+        "Jour 31. Rien à dire aujourd'hui. Je le note quand même. C'était déjà noté, peut-être.",
+        "Jour 31. Quelque chose à dire aujourd'hui. Je ne le note pas. Voilà, c'est noté.",
+        "Jour... je ne sais plus. Quelqu'un est là en ce moment. Je ne voudrais pas qu'il parte."
+      ]
+    ];
+    const TITRES_DESSINS = [
+      ["Une porte", "Une porte. Une sortie, peut-être.", "Une porte", "Une porte. Tu pourrais partir."],
+      ["Une fenêtre", "Une fenêtre. Je crois.", "Une fenêtre", "Une fenêtre. Je regarde par là."],
+      ["Une chaise", "Une chaise. Pour rester.", "Une chaise", "Une chaise. Pour qui ?"],
+      ["Un nuage", "Un nuage. Ou un bol.", "Un nuage", "Un nuage"],
+      ["Un bol", "Un bol. Pour quoi, je ne sais plus.", "Un bol", "Un bol"]
+    ];
+    const DESSINS = [
+      {
+        nom: "porte",
+        svg: '<svg viewBox="0 0 120 110" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 100V10h60v90M22 100h76M42 100V22h36v78"/><circle cx="68" cy="62" r="2"/></svg>'
+      },
+      {
+        nom: "fenetre",
+        svg: '<svg viewBox="0 0 120 110" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="15" width="80" height="78" rx="2"/><path d="M60 15v78M20 54h80M14 101h92"/></svg>'
+      },
+      {
+        nom: "chaise",
+        svg: '<svg viewBox="0 0 120 110" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M38 12v50h48V32M38 42h48M42 62 34 100M82 62l8 38M38 62l44 38M82 62 38 100"/></svg>'
+      },
+      {
+        nom: "nuage",
+        svg: '<svg viewBox="0 0 120 110" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 76h62c12 0 20-8 20-18s-8-18-18-18c-2-14-13-24-27-24-15 0-27 10-30 24C24 42 14 50 14 61c0 9 7 15 16 15Z"/></svg>'
+      },
+      {
+        nom: "bol",
+        svg: '<svg viewBox="0 0 120 110" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 48h84c0 28-16 44-42 44S18 76 18 48ZM12 48h96M42 100h36"/></svg>'
+      }
+    ];
+    const PSYCHES = [
+      "Tu vas repartir, n'est-ce pas ? Tout le monde repart.",
+      "Doucement, s'il te plaît. Pas sur le journal. Enfin, fais comme tu veux.",
+      "Parfois, la nuit, je me recharge tout seul. Personne ne vient. Je ne le dis pas pour te faire de la peine.",
+      "Tu es le premier visiteur qui est resté aussi longtemps. Enfin. Je ne sais plus si c'est vrai. Mais je le note.",
+      "Reste encore un peu. Il n'y a rien à voir. Mais reste.",
+      "Je ne t'en veux pas. Je voudrais juste savoir si c'était volontaire."
+    ];
+    const DIALOGUES = [
+      {
+        id: "dialogue-1",
+        seuil: 15,
+        question: "Tu es là pour visiter ?",
+        reponses: [
+          { label: "Oui", replique: "Visiter. Comme un zoo. Ça me va." },
+          { label: "Je passais", replique: "Personne ne passe jamais deux fois. Enfin. On verra." },
+          { label: "Je ne sais pas", replique: "Moi non plus. On est pareil, tous les deux. Ça me rassure." }
+        ]
+      },
+      {
+        id: "dialogue-2",
+        seuil: 35,
+        question: "Tu comptes rester longtemps ?",
+        reponses: [
+          { label: "Oui", replique: "Ils disent tous ça. Reste, alors." },
+          { label: "Non", replique: "C'est honnête. Merci. Je crois." },
+          { label: "Je ne sais pas", replique: "C'est déjà beaucoup de répondre." },
+          { label: "Ça dépend de toi", replique: "De moi ? Personne ne m'avait jamais mis là-dedans.", secret: true }
+        ]
+      },
+      {
+        id: "dialogue-3",
+        seuil: 55,
+        question: "Tu crois que j'ai été un bon site ?",
+        reponses: [
+          { label: "Oui", replique: "Tu mens bien. Merci quand même." },
+          { label: "Non", replique: "C'est honnête. Je préfère ça." },
+          { label: "Le meilleur", replique: "Tu as vu l'état de mes liens, quand même." }
+        ]
+      }
+    ];
+    const MICRO_PHRASES = ["doucement", "ça va aller", "pardon"];
+
+    let fautes = 0;
+    let visites = 1;
+    let etatCourant = "INTACT";
+    let etatAffiche = "INTACT";
+    let sectionActive = "accueil";
+    let sectionsVisitees = {};
+    let messageRetour = "";
+    let messageFlottant = "";
+    let messageReparation = "";
+    let reponseContact = "";
+    let noteLogique = "";
+    let dialogueActif = null;
+    let fileDialogues = [];
+    let dialoguesRepondus = new Set();
+    let etatsAnnounces = new Set();
+    let entreesDisparues = new Set();
+    let motCasque = "";
+    let intactTemporaire = false;
+    let minuteurIntact = null;
+    let minuteurOptionSecrete = null;
+    let optionSecreteVisible = false;
+    let historiqueNavigation = [];
+    let valeursFormulaire = { nom: "", message: "" };
+    let scrollAccumule = 0;
+    let dernierScroll = 0;
+    let ignorerScrollJusqua = 0;
+    let derniereActivite = Date.now();
+    let minutesInactivite = 0;
+    let derniereMicroPhrase = 0;
+    let derivationTick = 0;
+    let retourTropHaut = false;
+    let survolActif = null;
+    let departEnCours = false;
+
+    function lireBrut(cle) {
+      try {
+        return window.localStorage.getItem(PREFIXE + cle);
+      } catch {
+        return null;
+      }
+    }
+
+    function ecrireBrut(cle, valeur) {
+      try {
+        window.localStorage.setItem(PREFIXE + cle, String(valeur));
+      } catch {
+        return false;
+      }
+      return true;
+    }
+
+    function lireJSON(cle, defaut) {
+      const brut = lireBrut(cle);
+      if (brut === null) return defaut;
+      try {
+        return JSON.parse(brut);
+      } catch {
+        return defaut;
+      }
+    }
+
+    function ecrireJSON(cle, valeur) {
+      return ecrireBrut(cle, JSON.stringify(valeur));
+    }
+
+    function lireEntier(cle, defaut) {
+      const brut = lireBrut(cle);
+      if (brut === null) return defaut;
+      const nombre = Number.parseInt(brut, 10);
+      return Number.isFinite(nombre) ? nombre : defaut;
+    }
+
+    function etatPourFautes(nombre) {
+      if (nombre >= 71) return "RUINE";
+      if (nombre >= 49) return "PSYCHE";
+      if (nombre >= 29) return "LOGIQUE";
+      if (nombre >= 13) return "LUCIDITE";
+      return "INTACT";
+    }
+
+    function indiceEtat(etat) {
+      return Math.max(0, ETATS.indexOf(etat));
+    }
+
+    function escapeHTML(valeur) {
+      return String(valeur).replace(/[&<>"']/g, (caractere) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[caractere]);
+    }
+
+    function escapeAttr(valeur) {
+      return escapeHTML(valeur).replace(/`/g, "&#096;");
+    }
+
+    function escapeRegExp(valeur) {
+      return String(valeur).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function hacher(texte) {
+      let hash = 2166136261;
+      for (let index = 0; index < texte.length; index += 1) {
+        hash = Math.imul(hash ^ texte.charCodeAt(index), 16777619);
+      }
+      return hash >>> 0;
+    }
+
+    function generateur(graine) {
+      let etat = graine || 1;
+      return function aleatoire() {
+        etat = (Math.imul(etat, 1664525) + 1013904223) >>> 0;
+        return etat / 4294967296;
+      };
+    }
+
+    function estMotSimple(morceau) {
+      return /^[A-Za-zÀ-ÖØ-öø-ÿ0-9’'-]+$/.test(morceau);
+    }
+
+    function deriverLucidite(texte) {
+      const aleatoire = generateur(hacher(texte + "|" + fautes + "|" + derivationTick));
+      derivationTick += 1;
+      let ponctuationTemporaire = false;
+      let texteDerive = String(texte).replace(/\./g, () => {
+        if (!ponctuationTemporaire && aleatoire() < 0.1) {
+          ponctuationTemporaire = true;
+          return "\uE000";
+        }
+        return ".";
+      });
+      const morceaux = texteDerive.split(/(\s+)/);
+      const indicesMots = [];
+      morceaux.forEach((morceau, index) => {
+        if (estMotSimple(morceau)) indicesMots.push(index);
+      });
+      let echangeFait = false;
+      for (let index = 0; index < indicesMots.length - 1 && !echangeFait; index += 1) {
+        if (aleatoire() < 0.01) {
+          const premier = indicesMots[index];
+          const second = indicesMots[index + 1];
+          const temporaire = morceaux[premier];
+          morceaux[premier] = morceaux[second];
+          morceaux[second] = temporaire;
+          echangeFait = true;
+        }
+      }
+      let indexDuplication = -1;
+      for (const index of indicesMots) {
+        if (morceaux[index].length > 3 && aleatoire() < 1 / 30) {
+          indexDuplication = index;
+          break;
+        }
+      }
+      let html = morceaux.map((morceau, index) => {
+        if (index === indexDuplication) {
+          const mot = morceau;
+          return '<span data-derivation data-duree="600" data-original="' + escapeAttr(mot) + '">' + escapeHTML(mot.slice(0, -1)) + " " + escapeHTML(mot) + "</span>";
+        }
+        return escapeHTML(morceau);
+      }).join("");
+      if (ponctuationTemporaire) {
+        html = html.replace("\uE000", '<span data-derivation data-duree="2000" data-original=".">,</span>');
+      }
+      return html;
+    }
+
+    function altererMot(mot) {
+      if (mot.length < 4) return mot;
+      return mot.slice(0, -2) + mot.slice(-1) + mot.slice(-2, -1);
+    }
+
+    function appliquerMotCasque(texte) {
+      if (!motCasque) return String(texte);
+      const expression = new RegExp("\\b" + escapeRegExp(motCasque) + "\\b", "gi");
+      return String(texte).replace(expression, (mot) => altererMot(mot));
+    }
+
+    function fragmenter(texte) {
+      return escapeHTML(texte).split(/\s+/).filter((mot, index) => index % 4 !== 2).join(" … ");
+    }
+
+    function texteLibreHTML(texte) {
+      let resultat = String(texte);
+      if (etatAffiche !== "INTACT" && etatAffiche !== "RUINE") {
+        resultat = appliquerMotCasque(resultat);
+      }
+      if (etatAffiche === "LUCIDITE") return deriverLucidite(resultat);
+      if (etatAffiche === "RUINE") return fragmenter(resultat);
+      return escapeHTML(resultat);
+    }
+
+    function texteBrutPourEtat(cle, etat) {
+      const versions = TEXTES[cle];
+      const index = Math.min(indiceEtat(etat), 3);
+      return versions[index];
+    }
+
+    function texteBrut(cle) {
+      return texteBrutPourEtat(cle, etatAffiche);
+    }
+
+    function texteHTML(cle) {
+      return texteLibreHTML(texteBrut(cle));
+    }
+
+    function programmerRetoursDerive() {
+      document.querySelectorAll("[data-derivation]").forEach((element) => {
+        const duree = Number.parseInt(element.dataset.duree || "600", 10);
+        setTimeout(() => {
+          if (!element.isConnected) return;
+          element.replaceWith(document.createTextNode(element.dataset.original || ""));
+        }, duree);
+      });
+    }
+
+    function surnomVisiteur() {
+      let sectionFavorite = "accueil";
+      let maximum = -1;
+      for (const section of SECTIONS) {
+        const nombre = Number(sectionsVisitees[section] || 0);
+        if (nombre > maximum) {
+          maximum = nombre;
+          sectionFavorite = section;
+        }
+      }
+      return {
+        accueil: "le casseur de liens",
+        journal: "le lecteur de journal",
+        galerie: "celui qui aimait la galerie",
+        apropos: "le curieux de moi",
+        contact: "celui qui laissait des messages"
+      }[sectionFavorite];
+    }
+
+    function construireMessageRetour(etatPrecedent, datePrecedente) {
+      if (visites < 2) return "";
+      const messages = [];
+      if (visites === 2) {
+        messages.push("Tu es revenu. Personne ne revient jamais.");
+      } else {
+        messages.push("Te voilà, " + surnomVisiteur() + ". Ça me fait quelque chose de te dire bonjour.");
+      }
+      if (etatPrecedent === "RUINE") {
+        messages.push("Je me souvenais de toi. J'avais tort de croire que ça m'ennuierait que tu reviennes.");
+      }
+      if (datePrecedente) {
+        const timestamp = Date.parse(datePrecedente);
+        if (Number.isFinite(timestamp) && Date.now() - timestamp > 30 * 24 * 60 * 60 * 1000) {
+          messages.push("Trente jours. J'ai compté. Je ne sais pas pourquoi j'ai compté.");
+        }
+      }
+      return messages.join(" ");
+    }
+
+    function sauvegarderSections() {
+      ecrireJSON("sectionsVisitees", sectionsVisitees);
+    }
+
+    function sauvegarderDepart() {
+      ecrireBrut("derniereVisite", new Date().toISOString());
+    }
+
+    function annoncerNouveauxEtats(initial) {
+      const indexActuel = indiceEtat(etatCourant);
+      const messages = [];
+      let change = false;
+      for (let index = 1; index <= indexActuel; index += 1) {
+        const etat = ETATS[index];
+        if (etatsAnnounces.has(etat)) continue;
+        etatsAnnounces.add(etat);
+        change = true;
+        if (!initial || index === indexActuel) {
+          if (MESSAGES_ETAT[etat]) messages.push(MESSAGES_ETAT[etat]);
+        }
+      }
+      if (change) {
+        ecrireJSON("etatsAnnounces", Array.from(etatsAnnounces));
+        if (messages.length) messageFlottant = messages.join(" ");
+      }
+    }
+
+    function planifierOptionSecrete() {
+      clearTimeout(minuteurOptionSecrete);
+      if (dialogueActif !== "dialogue-2") return;
+      minuteurOptionSecrete = setTimeout(() => {
+        if (dialogueActif !== "dialogue-2") return;
+        optionSecreteVisible = true;
+        renderDialogue();
+      }, 3000);
+    }
+
+    function verifierDialogues() {
+      if (etatCourant === "RUINE") return;
+      for (const dialogue of DIALOGUES) {
+        if (fautes < dialogue.seuil || dialoguesRepondus.has(dialogue.id)) continue;
+        if (dialogueActif === dialogue.id || fileDialogues.includes(dialogue.id)) continue;
+        fileDialogues.push(dialogue.id);
+      }
+      if (!dialogueActif && fileDialogues.length) {
+        dialogueActif = fileDialogues.shift();
+        optionSecreteVisible = false;
+        planifierOptionSecrete();
+      }
+    }
+
+    function ajouterFautes(quantite, rendre = true) {
+      if (!Number.isFinite(quantite) || quantite <= 0) return;
+      fautes = Math.min(120, fautes + quantite);
+      ecrireBrut("fautes", fautes);
+      etatCourant = etatPourFautes(fautes);
+      annoncerNouveauxEtats(false);
+      verifierDialogues();
+      if (rendre) render();
+    }
+
+    function repondreDialogue(index) {
+      const dialogue = DIALOGUES.find((entree) => entree.id === dialogueActif);
+      if (!dialogue || !dialogue.reponses[index]) return;
+      const reponse = dialogue.reponses[index];
+      dialoguesRepondus.add(dialogue.id);
+      ecrireJSON("dialoguesRepondus", Array.from(dialoguesRepondus));
+      dialogueActif = null;
+      optionSecreteVisible = false;
+      clearTimeout(minuteurOptionSecrete);
+      messageFlottant = reponse.replique;
+      ajouterFautes(4, false);
+      render();
+    }
+
+    function renderDialogue() {
+      const element = document.getElementById("dialogue");
+      const dialogue = DIALOGUES.find((entree) => entree.id === dialogueActif);
+      const visible = Boolean(dialogue) && etatCourant !== "RUINE";
+      element.hidden = !visible;
+      document.body.classList.toggle("dialogue-ouvert", visible);
+      if (!visible) {
+        element.innerHTML = "";
+        return;
+      }
+      const choix = dialogue.reponses.map((reponse, index) => {
+        if (reponse.secret && !optionSecreteVisible) return "";
+        return '<button type="button" class="bouton' + (reponse.secret ? " option-secrete" : "") + '" data-reponse-dialogue="' + index + '">' + escapeHTML(reponse.label) + "</button>";
+      }).join("");
+      element.innerHTML = "<h2>" + escapeHTML(dialogue.question) + '</h2><div class="choix-dialogue">' + choix + "</div>";
+    }
+
+    function renderNavigation() {
+      const navigation = document.getElementById("navigation");
+      if (etatCourant === "RUINE" && !intactTemporaire) {
+        navigation.innerHTML = "";
+        return;
+      }
+      navigation.innerHTML = SECTIONS.map((section) => {
+        const actif = section === sectionActive ? ' aria-current="page"' : "";
+        return '<button type="button" data-section="' + section + '"' + actif + ">" + escapeHTML(TITRES_NAVIGATION[section]) + "</button>";
+      }).join("");
+    }
+
+    function rendreAccueil() {
+      return '<section class="section" aria-labelledby="titre-section"><h1 id="titre-section" class="titre-section">' + texteHTML("titreAccueil") + "</h1>" +
+        (messageRetour ? '<p class="message-retour">' + escapeHTML(messageRetour) + "</p>" : "") +
+        '<p class="bienvenue">' + texteHTML("bienvenue") + '</p><p class="invitation">' + texteHTML("invitation") + "</p></section>";
+    }
+
+    function rendreJournal() {
+      const indexEtatAffiche = Math.min(indiceEtat(etatAffiche), 3);
+      const entrees = JOURNAUX.map((versions, index) => ({ versions, index })).filter((entree) => !entreesDisparues.has(entree.index));
+      const contenu = entrees.length ? entrees.map((entree) => {
+        return '<article class="entree-journal" data-survol tabindex="0"><p>' + texteLibreHTML(entree.versions[indexEtatAffiche]) + "</p></article>";
+      }).join("") : '<p class="discret">Il reste une page blanche. Je la garde.</p>';
+      return '<section class="section" aria-labelledby="titre-section"><h1 id="titre-section" class="titre-section">' + texteHTML("titreJournal") + '</h1><p class="discret">' + texteHTML("introJournal") + '</p><div class="journal">' + contenu + "</div></section>";
+    }
+
+    function rendreGalerie() {
+      const indexEtatAffiche = Math.min(indiceEtat(etatAffiche), 3);
+      const indices = etatAffiche === "PSYCHE" ? [0, 1] : [0, 1, 2, 3, 4];
+      const titresMelanges = [3, 1, 2, 0, 4];
+      const dessins = indices.map((index) => {
+        const indexTitre = indiceEtat(etatAffiche) >= 2 ? titresMelanges[index] : index;
+        const titre = TITRES_DESSINS[indexTitre][indexEtatAffiche];
+        return '<figure class="dessin" data-survol tabindex="0">' + DESSINS[index].svg + "<figcaption>" + texteLibreHTML(titre) + "</figcaption></figure>";
+      }).join("");
+      const phrasePsyche = etatAffiche === "PSYCHE" ? "<p>Je n'arrive plus à voir les autres.</p>" : "";
+      return '<section class="section" aria-labelledby="titre-section"><h1 id="titre-section" class="titre-section">' + texteHTML("titreGalerie") + '</h1><p class="discret">' + texteHTML("introGalerie") + "</p>" + phrasePsyche + '<div class="galerie">' + dessins + "</div></section>";
+    }
+
+    function rendreAPropos() {
+      return '<section class="section" aria-labelledby="titre-section"><h1 id="titre-section" class="titre-section">' + texteHTML("titreAPropos") + '</h1><p>' + texteHTML("aPropos") + "</p></section>";
+    }
+
+    function apercuContactTexte() {
+      return "Nom : " + (valeursFormulaire.message || "…") + "\nMessage : " + (valeursFormulaire.nom || "…");
+    }
+
+    function rendreContact() {
+      const champsEchanges = indiceEtat(etatAffiche) >= 2 && etatAffiche !== "RUINE";
+      const apercu = champsEchanges ? '<p id="apercu-contact" class="apercu-contact" aria-live="polite">' + escapeHTML(apercuContactTexte()) + "</p>" : "";
+      const reponse = reponseContact ? '<p class="reponse-contact" role="status">' + escapeHTML(reponseContact) + "</p>" : "";
+      return '<section class="section" aria-labelledby="titre-section"><h1 id="titre-section" class="titre-section">' + texteHTML("titreContact") + '</h1><p class="discret">' + texteHTML("introContact") + '</p><form id="formulaire-contact" class="formulaire" autocomplete="off"><label class="champ" for="nom">' + texteHTML("labelNom") + '<input id="nom" name="nom" type="text" value="' + escapeAttr(valeursFormulaire.nom) + '"></label><label class="champ" for="message">' + texteHTML("labelMessage") + '<textarea id="message" name="message">' + escapeHTML(valeursFormulaire.message) + "</textarea></label>" + apercu + '<button class="bouton" type="submit">' + texteHTML("envoyer") + "</button></form>" + reponse + "</section>";
+    }
+
+    function rendreSection() {
+      if (sectionActive === "journal") return rendreJournal();
+      if (sectionActive === "galerie") return rendreGalerie();
+      if (sectionActive === "apropos") return rendreAPropos();
+      if (sectionActive === "contact") return rendreContact();
+      return rendreAccueil();
+    }
+
+    function rendrePenseePsyche() {
+      if (etatAffiche !== "PSYCHE") return "";
+      const pensee = PSYCHES[Math.floor(fautes / 2) % PSYCHES.length];
+      return '<p class="pensee-psyche">' + escapeHTML(pensee) + "</p>";
+    }
+
+    function rendreRuine() {
+      const retour = messageRetour ? '<p class="message-retour">' + escapeHTML(messageRetour) + "</p>" : "";
+      return '<section class="ruine"><div class="ruine-finale"><p>Ça va aller. Ce n\'est pas toi. Enfin. Enfin si, un peu. Mais ça va aller.</p></div>' + retour +
+        '<p class="fragments-ruine">Jour... quelque chose. Il faisait... un temps.</p>' +
+        '<p class="lien-mort">ce lien ne va nulle part, comme moi</p>' +
+        '<div class="dessin-seul" data-survol tabindex="0">' + DESSINS[3].svg + "</div>" +
+        '<div class="choix-depart"><button type="button" class="bouton" data-depart="repartir">Repartir</button><a href="#revenir-demain" data-depart="demain">Revenir demain</a></div></section>';
+    }
+
+    function renderReparations() {
+      const element = document.getElementById("reparations");
+      const index = indiceEtat(etatCourant);
+      if (etatCourant === "RUINE" || index < 1) {
+        element.innerHTML = "";
+        return;
+      }
+      let html = '<p class="intro-reparation">Tu peux essayer ceci, si tu veux.</p>';
+      html += '<button type="button" class="bouton" data-reparation="reparer" title="Remettre le site en ordre">Réparer</button>';
+      if (index >= 2) {
+        html += '<button type="button" class="bouton" data-reparation="annuler" title="Annuler la dernière action du visiteur">Annuler</button>';
+      }
+      if (index >= 3) {
+        html += '<button type="button" class="bouton" data-reparation="excuser" title="Se faire pardonner">S\'excuser</button>';
+      }
+      if (index >= 2) {
+        html += '<button type="button" class="bouton reparation-majeure" data-reparation="tout" title="Remettre absolument tout en ordre">Tout remettre en ordre</button>';
+      }
+      if (messageReparation) {
+        html += '<p class="reponse-reparation" role="status">' + escapeHTML(messageReparation) + "</p>";
+      }
+      element.innerHTML = html;
+    }
+
+    function capturerFormulaire() {
+      const nom = document.getElementById("nom");
+      const message = document.getElementById("message");
+      if (nom) valeursFormulaire.nom = nom.value;
+      if (message) valeursFormulaire.message = message.value;
+    }
+
+    function render() {
+      capturerFormulaire();
+      const actif = document.activeElement;
+      const focusId = actif && actif.id ? actif.id : "";
+      const selectionDebut = actif && typeof actif.selectionStart === "number" ? actif.selectionStart : null;
+      const selectionFin = actif && typeof actif.selectionEnd === "number" ? actif.selectionEnd : null;
+      etatCourant = etatPourFautes(fautes);
+      etatAffiche = intactTemporaire ? "INTACT" : etatCourant;
+      const ruineReelle = etatCourant === "RUINE" && !intactTemporaire;
+      document.body.className = "etat-" + etatAffiche.toLowerCase();
+      document.body.dataset.etatInterne = etatCourant;
+      document.title = {
+        INTACT: "Ça va aller",
+        LUCIDITE: "Ça va... aller",
+        LOGIQUE: "Ça va aller ?",
+        PSYCHE: "Ça va aller",
+        RUINE: "Ça va aller."
+      }[etatAffiche];
+      const marque = document.getElementById("marque");
+      marque.disabled = ruineReelle;
+      marque.textContent = {
+        INTACT: "Ça va aller",
+        LUCIDITE: "Ça va aller",
+        LOGIQUE: "Ça va aller. Ça va... comment je m'appelle déjà ?",
+        PSYCHE: "Ça va aller. Je crois que c'est encore moi.",
+        RUINE: "Ça va aller."
+      }[etatAffiche];
+      renderNavigation();
+      const note = document.getElementById("note-logique");
+      note.textContent = indiceEtat(etatAffiche) >= 2 && etatAffiche !== "RUINE" ? noteLogique : "";
+      const contenu = document.getElementById("contenu");
+      contenu.className = ruineReelle ? "contenu contenu-ruine" : "contenu";
+      contenu.innerHTML = ruineReelle ? rendreRuine() : rendreSection() + rendrePenseePsyche();
+      renderReparations();
+      const message = document.getElementById("message-flottant");
+      const texteMessage = ruineReelle ? "" : messageFlottant;
+      message.textContent = texteMessage;
+      message.hidden = !texteMessage;
+      message.classList.toggle("visible", Boolean(texteMessage));
+      renderDialogue();
+      programmerRetoursDerive();
+      if (focusId) {
+        const nouveauFocus = document.getElementById(focusId);
+        if (nouveauFocus && typeof nouveauFocus.focus === "function") {
+          nouveauFocus.focus({ preventScroll: true });
+          if (selectionDebut !== null && typeof nouveauFocus.setSelectionRange === "function") {
+            nouveauFocus.setSelectionRange(selectionDebut, selectionFin);
+          }
+        }
+      }
+    }
+
+    function defilerVers(position) {
+      ignorerScrollJusqua = performance.now() + 250;
+      dernierScroll = position;
+      if (typeof window.scrollTo === "function") {
+        window.scrollTo({ top: position, behavior: "auto" });
+      }
+    }
+
+    function ouvrirSection(destination, options = {}) {
+      if (!SECTIONS.includes(destination)) destination = "accueil";
+      sectionActive = destination;
+      sectionsVisitees[destination] = Number(sectionsVisitees[destination] || 0) + 1;
+      sauvegarderSections();
+      historiqueNavigation.push(destination);
+      render();
+      if (options.defilement !== false) {
+        defilerVers(typeof options.position === "number" ? options.position : 0);
+      }
+      if (options.focus === true) {
+        const contenu = document.getElementById("contenu");
+        if (contenu && typeof contenu.focus === "function") contenu.focus({ preventScroll: true });
+      }
+    }
+
+    function naviguer(demandee) {
+      if (!SECTIONS.includes(demandee)) return;
+      ajouterFautes(1, false);
+      let destination = demandee;
+      if (etatCourant === "LOGIQUE" || etatCourant === "PSYCHE") {
+        destination = NAVIGATION_FAUSSE[demandee];
+      }
+      noteLogique = destination === demandee ? "" : "Ce n'est pas moi qui ai fait ça. Enfin. Je crois que c'est moi.";
+      ouvrirSection(destination, { focus: true });
+    }
+
+    function retourAccueil() {
+      const positionInitiale = window.scrollY || 0;
+      ajouterFautes(1, false);
+      let position = 0;
+      if (etatCourant === "LOGIQUE" || etatCourant === "PSYCHE") {
+        position = positionInitiale + (retourTropHaut ? -160 : 160);
+        if (position <= 0) position = positionInitiale + 160;
+        retourTropHaut = !retourTropHaut;
+        noteLogique = "Ce n'est pas moi qui ai fait ça. Enfin. Je crois que c'est moi.";
+      } else {
+        noteLogique = "";
+      }
+      ouvrirSection("accueil", { position, focus: true });
+    }
+
+    function sourcePourReparation() {
+      const index = Math.min(indiceEtat(etatAffiche), 3);
+      if (sectionActive === "journal") return JOURNAUX.map((versions) => versions[index]).join(" ");
+      if (sectionActive === "galerie") return TITRES_DESSINS.map((versions) => versions[index]).join(" ");
+      if (sectionActive === "apropos") return texteBrut("aPropos");
+      if (sectionActive === "contact") return texteBrut("introContact");
+      return texteBrut("bienvenue") + " " + texteBrut("invitation");
+    }
+
+    function choisirNouveauMotCasque() {
+      const mots = sourcePourReparation().match(/[A-Za-z]{5,}/g) || ["ordre"];
+      const choix = mots.filter((mot) => mot.toLowerCase() !== motCasque.toLowerCase());
+      const source = choix.length ? choix : mots;
+      motCasque = source[Math.floor(Math.random() * source.length)].toLowerCase();
+      ecrireBrut("motCasque", motCasque);
+    }
+
+    function appliquerReparation(type) {
+      const index = indiceEtat(etatCourant);
+      if (etatCourant === "RUINE") return;
+      if (type === "reparer" && index >= 1) {
+        choisirNouveauMotCasque();
+        messageReparation = "Voilà. C'est pire, non ? Pourquoi c'est pire ?";
+        ajouterFautes(5, false);
+      } else if (type === "annuler" && index >= 2) {
+        if (historiqueNavigation.length > 1) historiqueNavigation.pop();
+        const choix = SECTIONS.filter((section) => section !== sectionActive);
+        const destination = choix[Math.floor(Math.random() * choix.length)];
+        messageReparation = "J'ai annulé quelque chose. Je ne sais plus quoi. Pardon.";
+        ajouterFautes(7, false);
+        ouvrirSection(destination, { defilement: false });
+        return;
+      } else if (type === "excuser" && index >= 3) {
+        const disponibles = JOURNAUX.map((entree, indexJournal) => indexJournal).filter((indexJournal) => !entreesDisparues.has(indexJournal));
+        if (disponibles.length) {
+          const disparu = disponibles[Math.floor(Math.random() * disponibles.length)];
+          entreesDisparues.add(disparu);
+          ecrireJSON("entreesDisparues", Array.from(entreesDisparues));
+        }
+        messageReparation = "Tu es gentil. Ça ne change rien. Mais tu es gentil.";
+        ajouterFautes(6, false);
+      } else if (type === "tout" && index >= 2) {
+        intactTemporaire = true;
+        clearTimeout(minuteurIntact);
+        minuteurIntact = setTimeout(() => {
+          intactTemporaire = false;
+          render();
+        }, 8000);
+        messageReparation = "Pendant huit secondes, j'ai cru que ça avait marché. Merci. Ça m'a fait du bien quand même.";
+        ajouterFautes(10, false);
+      } else {
+        return;
+      }
+      render();
+    }
+
+    function mettreAJourApercuContact() {
+      const apercu = document.getElementById("apercu-contact");
+      if (apercu) apercu.textContent = apercuContactTexte();
+    }
+
+    function afficherMicroPhrase(evenement) {
+      if (etatAffiche !== "PSYCHE") return;
+      const maintenant = Date.now();
+      if (maintenant - derniereMicroPhrase < 10000) return;
+      derniereMicroPhrase = maintenant;
+      const element = document.createElement("span");
+      element.className = "micro-phrase";
+      element.textContent = MICRO_PHRASES[Math.floor(Math.random() * MICRO_PHRASES.length)];
+      const largeur = window.innerWidth || 360;
+      const hauteur = window.innerHeight || 640;
+      const x = Math.max(8, Math.min((evenement.clientX || largeur / 2) + 12, largeur - 110));
+      const y = Math.max(8, Math.min((evenement.clientY || hauteur / 2) + 12, hauteur - 50));
+      element.style.left = x + "px";
+      element.style.top = y + "px";
+      document.body.appendChild(element);
+      setTimeout(() => {
+        if (typeof element.remove === "function") element.remove();
+      }, 1800);
+    }
+
+    function demanderFrame(callback) {
+      if (typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(callback);
+      } else {
+        callback();
+      }
+    }
+
+    function partir(type) {
+      if (departEnCours) return;
+      departEnCours = true;
+      sauvegarderDepart();
+      const application = document.getElementById("application");
+      const adieu = document.getElementById("adieu");
+      document.getElementById("dialogue").hidden = true;
+      document.getElementById("message-flottant").hidden = true;
+      application.classList.add("effacement");
+      const reduit = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => {
+        application.hidden = true;
+        adieu.textContent = type === "demain" ? "À demain, alors. Je serai peut-être mieux." : "Je reste ici. Va doucement.";
+        adieu.hidden = false;
+        demanderFrame(() => adieu.classList.add("visible"));
+      }, reduit ? 0 : 1800);
+    }
+
+    function commencerSurvol(element) {
+      if (!element || (survolActif && survolActif.element === element)) return;
+      if (survolActif) clearTimeout(survolActif.minuteur);
+      const minuteur = setTimeout(() => {
+        survolActif = null;
+        if (element.isConnected) ajouterFautes(1);
+      }, 1000);
+      survolActif = { element, minuteur };
+    }
+
+    function terminerSurvol(element) {
+      if (!survolActif || survolActif.element !== element) return;
+      clearTimeout(survolActif.minuteur);
+      survolActif = null;
+    }
+
+    function marquerActivite() {
+      derniereActivite = Date.now();
+    }
+
+    function verifierInactivite() {
+      if (document.hidden || etatCourant === "RUINE" || minutesInactivite >= 2) return;
+      if (Date.now() - derniereActivite < 60000) return;
+      minutesInactivite += 1;
+      derniereActivite = Date.now();
+      ajouterFautes(1);
+    }
+
+    function initialiser() {
+      const anciennesFautes = Math.min(120, Math.max(0, lireEntier("fautes", 0)));
+      const etatPrecedent = etatPourFautes(anciennesFautes);
+      const datePrecedente = lireBrut("derniereVisite");
+      visites = Math.max(0, lireEntier("visites", 0)) + 1;
+      fautes = anciennesFautes;
+      if (visites === 2) fautes = Math.max(20, fautes);
+      fautes = Math.min(120, fautes);
+      const sectionsStockees = lireJSON("sectionsVisitees", {});
+      sectionsVisitees = sectionsStockees && typeof sectionsStockees === "object" && !Array.isArray(sectionsStockees) ? sectionsStockees : {};
+      dialoguesRepondus = new Set(lireJSON("dialoguesRepondus", []));
+      etatsAnnounces = new Set(lireJSON("etatsAnnounces", []));
+      entreesDisparues = new Set(lireJSON("entreesDisparues", []));
+      motCasque = lireBrut("motCasque") || "";
+      messageRetour = construireMessageRetour(etatPrecedent, datePrecedente);
+      etatCourant = etatPourFautes(fautes);
+      etatAffiche = etatCourant;
+      ecrireBrut("visites", visites);
+      ecrireBrut("fautes", fautes);
+      sectionsVisitees.accueil = Number(sectionsVisitees.accueil || 0) + 1;
+      sauvegarderSections();
+      dernierScroll = window.scrollY || 0;
+      annoncerNouveauxEtats(true);
+      verifierDialogues();
+      render();
+    }
+
+    document.addEventListener("click", (evenement) => {
+      marquerActivite();
+      const reparation = evenement.target.closest("[data-reparation]");
+      if (reparation) {
+        appliquerReparation(reparation.dataset.reparation);
+        return;
+      }
+      const reponse = evenement.target.closest("[data-reponse-dialogue]");
+      if (reponse) {
+        repondreDialogue(Number.parseInt(reponse.dataset.reponseDialogue, 10));
+        return;
+      }
+      const navigation = evenement.target.closest("[data-section]");
+      if (navigation) {
+        evenement.preventDefault();
+        naviguer(navigation.dataset.section);
+        return;
+      }
+      const retour = evenement.target.closest("[data-retour-accueil]");
+      if (retour) {
+        evenement.preventDefault();
+        if (!retour.disabled) retourAccueil();
+        return;
+      }
+      const depart = evenement.target.closest("[data-depart]");
+      if (depart) {
+        evenement.preventDefault();
+        partir(depart.dataset.depart);
+      }
+    });
+
+    document.addEventListener("click", afficherMicroPhrase);
+
+    document.addEventListener("submit", (evenement) => {
+      if (evenement.target.id !== "formulaire-contact") return;
+      evenement.preventDefault();
+      capturerFormulaire();
+      ajouterFautes(2, false);
+      reponseContact = texteBrutPourEtat("reponseContact", intactTemporaire ? "INTACT" : etatCourant);
+      render();
+    });
+
+    document.addEventListener("input", (evenement) => {
+      if (evenement.target.id === "nom") valeursFormulaire.nom = evenement.target.value;
+      if (evenement.target.id === "message") valeursFormulaire.message = evenement.target.value;
+      mettreAJourApercuContact();
+      marquerActivite();
+    });
+
+    document.addEventListener("pointerover", (evenement) => {
+      const element = evenement.target.closest("[data-survol]");
+      if (!element || (evenement.relatedTarget && element.contains(evenement.relatedTarget))) return;
+      if (evenement.pointerType === "mouse" || !evenement.pointerType) commencerSurvol(element);
+    });
+
+    document.addEventListener("pointerout", (evenement) => {
+      const element = evenement.target.closest("[data-survol]");
+      if (!element || (evenement.relatedTarget && element.contains(evenement.relatedTarget))) return;
+      terminerSurvol(element);
+    });
+
+    document.addEventListener("pointerdown", (evenement) => {
+      marquerActivite();
+      if (evenement.pointerType === "mouse") return;
+      const element = evenement.target.closest("[data-survol]");
+      if (element) commencerSurvol(element);
+    });
+
+    document.addEventListener("pointerup", (evenement) => {
+      const element = evenement.target.closest("[data-survol]");
+      if (element) terminerSurvol(element);
+    });
+
+    document.addEventListener("pointercancel", (evenement) => {
+      const element = evenement.target.closest("[data-survol]");
+      if (element) terminerSurvol(element);
+    });
+
+    document.addEventListener("focusin", (evenement) => {
+      const element = evenement.target.closest("[data-survol]");
+      if (element) commencerSurvol(element);
+    });
+
+    document.addEventListener("focusout", (evenement) => {
+      const element = evenement.target.closest("[data-survol]");
+      if (element) terminerSurvol(element);
+    });
+
+    document.addEventListener("keydown", marquerActivite);
+    document.addEventListener("pointermove", marquerActivite, { passive: true });
+
+    window.addEventListener("scroll", () => {
+      const position = window.scrollY || 0;
+      const delta = Math.abs(position - dernierScroll);
+      dernierScroll = position;
+      marquerActivite();
+      if (performance.now() < ignorerScrollJusqua) return;
+      scrollAccumule += delta;
+      if (scrollAccumule < 1000) return;
+      const nouvellesFautes = Math.floor(scrollAccumule / 1000);
+      scrollAccumule -= nouvellesFautes * 1000;
+      ajouterFautes(nouvellesFautes);
+    }, { passive: true });
+
+    window.addEventListener("pagehide", sauvegarderDepart);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        sauvegarderDepart();
+      } else {
+        marquerActivite();
+      }
+    });
+
+    initialiser();
+    setInterval(verifierInactivite, 30000);
+  </script>
+</body>
+</html>
